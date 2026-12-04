@@ -8,7 +8,7 @@
 - Items are unordered within their theme sections; open questions are marked _Needs investigation_ in the bullet.
 - When an item is completed, record its durable outcome in `HISTORY.md` during the same session while the evidence and rationale are fresh, then strike it through in `TODO.md` with a concise handover note.
 - Retain struck-through items through the next session because `TODO.md` is included in the standard filesdump while `HISTORY.md` normally is not; at the end of that next session, remove the already-archived items from `TODO.md`. Strategic direction, ordering, and milestones live in `GOALS.md` -- anything that needs a strategy discussion before it is actionable goes there.
-- Architecture, contract, and settled decisions live in `README.md`.
+- Architecture and contracts live in `README.md`.
 
 ---
 
@@ -35,17 +35,14 @@
 - _Important:_ `show_loops(entry)` and `show_edges(entry)` on the current run, like `show_blocks(entry)`; `print_loops()` and `print_edges()` take the objects.
 - _Orientation (2026-10-04):_ `show_returns(entry)`, the rows of `lr_returns.csv` for one routine at the prompt, with the dossier's labels. Reports carry no labels: they are rebuilt by every run, while the dossier changes by hand.
 - Views beyond an address range: a loop (by its header: its member blocks) and a routine (by its entry: the blocks of its graph in address order, with gaps between them). *(Partly done 2026-10-04: `listing(entry)` lists a routine from its lowest block to its highest, gaps included, unmarked. Open: a loop's view, and marking the gaps.)*
-- _Helpful:_ a `workbench()` overview at the prompt: one command that lists everything `%run` leaves there, by kind. *(Partly done 2026-10-04: the table in `README.md`, "At the prompt". Open: the command, which could read each name's kind from where it comes from: `shell.py` = command, the experiment = its own, an object of the run = machinery.)*
+- _Helpful:_ a `workbench()` overview at the prompt: one command that lists everything `%run` leaves there, by kind. *(Partly done 2026-10-04: the table in `docs/workbench.md`, "At the prompt". Open: the command, which could read each name's kind from where it comes from: `shell.py` = command, the experiment = its own, an object of the run = machinery.)*
 - A whole-run view at the prompt: `show_tiles(tiles)`, every basic block with its runs, with the pieces in no routine marked; designed together with `show_unreached()`. *(Partly done 2026-10-03: `show_routines()` lists every routine of the run, `show_blocks(entry)` shows one, both with the dossier's labels. Open: `show_tiles()`, `show_unreached()`.)*
 
 - `hexdump()` at the prompt, seen 2026-10-11. `hexdump(to_range("r_11x2_1"))` fails: `to_range()` returns the pair `(start, end)`, which lands in `start`, and the error says "no label (33590, 33703) in the dossier". `hexdump(*to_range(...))` works, but is friction at the prompt. Proposal: one argument means the same in every command, as in `listing()`: a routine alone means the whole routine, anything else one page. Then `hexdump("r_11x2_1")` works and `to_range()` is no longer needed at the prompt. Also: the bytes before `start` on the first line and behind `end` on the last are shown unmarked, so they look part of the range asked for.
 
-## Coloring and memory map
-
-- Operand colors in `listing()`: decide whether the target color or the location color wins on the operand, which the location color already covers. The editor has no location color, so it needed no rule. Runtime effective addresses are separate instrumentation work, not inferred from the static operand.
-
 ## More colors
 
+- Operand colors in `listing()`: decide whether the target color or the location color wins on the operand, which the location color already covers. The editor has no location color, so it needed no rule. Runtime effective addresses are separate instrumentation work, not inferred from the static operand.
 - One place that turns a color into codes, the color manager proposed in an earlier session: `LISTING_COLORS` (`listing()`, `hexdump()`), `MAP_BACKGROUNDS` and `MAP_LETTERS` (`memory_map()`) and the editor's `f"ansi{shade}"` all go through one function in `colors.py`, which takes a name or `"#rrggbb"`. Room is needed beyond today's seven shades: HGR1, HGR2 and the ROM alone would take three of them.
 - The HTML color names, through the `webcolors` package (`"steelblue"` -> `#4682b4`), shown by name in the legend.
 - _Needs investigation:_ does Terminal.app show 24-bit color? Test at the prompt: `print("\x1b[48;2;70;130;180m  steelblue  \x1b[0m")`. If not, the 256-color palette, each color rounded to its nearest entry.
@@ -57,16 +54,16 @@
 
 - `i` and `m`: the bar to the previous and the next row with a label, within the routine shown. Movements like the arrow keys, not steps: Backspace does not undo them. (`i`/`m`, not `j`/`k`: my Karabiner Elements cross.)
 - Ctrl-based paging bindings: PageUp/PageDown handlers already exist, but Terminal.app keeps fn+Up/Down for its own scrolling and Option+Up/Down arrives as plain arrows. Choose Ctrl-based keys that reach the application and bind them to the existing page movements; I will do the Karabiner Elements mapping myself. Paging and `i`/`m` solve different navigation needs; neither replaces the other.
-- Go To beyond routine entries, _higher priority (2026-10-09)_: e.g. `game_start` at `6056`, reached only by `JMP`; local labels (`.loop1`) need `routine_of()`, see "Reading at the prompt"; data labels such as `hgr_rows_lo` need a hexdump view in the editor, since the disassembler would read a table as code.
+- Go To beyond routine entries, _higher priority (2026-10-09)_: e.g. `game_start` at `6056`, reached only by `JMP`; local labels (`.loop1`) need `routine_of()`, see "Parked"; data labels such as `hgr_rows_lo` need a hexdump view in the editor, since the disassembler would read a table as code.
 - Offset labels for data words: `LDA zp_hgr1_row_ptr+1` instead of a label of its own for the high byte (`zp_hgr1_row_ptr_hi`). Today `label+N` is shown only into instructions that ran, since a data byte read as an opcode would make up an instruction.
 - A test that `q` keeps the editor's lines on the screen and Esc does not (since 2026-10-12). Checked by hand by replaying the editor's output in the terminal emulator `pyte`; a test would need `pyte` as a test dependency.
 - `arrive()` in the editor calls `row_of()` twice for the same address; once is enough.
 - `edit()`'s `color_of` reloads `colors.json` and works out the routine's range for every breadcrumb, on every redraw of the editor (seen 2026-10-11). Reloading once per routine shown would do. Since 2026-10-11 the operand colors (`target_color_of` in `edit()`) read the definitions those reloads leave in memory; a fix needs a reload of their own.
 - The picker: typing to narrow its list, once 68 routines get long to scroll through.
-- Folding labelled loops, after reading with the editor for a while: see `docs/editor-ideas.md`, "Folding". _Needs investigation first:_ does each of Lode Runner's loops span a contiguous range of rows in the listing?
+- Folding labelled loops, after reading with the editor for a while: see `docs/ui-ideas.md`, "Folding". _Needs investigation first:_ does each of Lode Runner's loops span a contiguous range of rows in the listing?
 - The gutter grows too wide on routines with a long span (`routine_6f39`, 2026-10-15), and nothing shows where in the routine the bar is: a position indicator, e.g. "row 12 of 340", or a scrollbar.
 - The xrefs of the bar's instruction on a keypress, in a window that stays open while editing (e.g. Tkinter with a list), once the xrefs digest exists.
-- `RTS`: Enter on it offers the targets the shadow stack recorded (`docs/editor-ideas.md`, "RTS Resolution"), in the picker.
+- `RTS`: Enter on it offers the targets the shadow stack recorded (`docs/ui-ideas.md`, "RTS Resolution"), in the picker.
 - `listing()` shows a long comment whole, wrapped onto continuation rows. Their gutter continues only the arrows that pass the row; `draw_gutter()` knows which. Needs tests of its own.
 
 ## Who writes where
